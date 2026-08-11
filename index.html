@@ -15,7 +15,7 @@
       --bg-color: #f8f9fa;
     }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg-color); margin: 0; padding: 20px; color: #333; }
-    .container { max-width: 1000px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    .container { max-width: 1050px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
     
     /* 頁籤切換 */
     .tabs { display: flex; margin-bottom: 20px; border-bottom: 2px solid #dee2e6; }
@@ -34,28 +34,50 @@
 
     /* 診次剩餘名額卡片 */
     .session-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
-    .session-card { border: 2px solid #e9ecef; border-radius: 8px; padding: 15px; text-align: center; cursor: pointer; transition: 0.2s; }
-    .session-card.selected { border-color: var(--primary-color); background: #e7f1ff; }
-    .session-card.full { border-color: var(--danger-color); background: #f8d7da; cursor: not-allowed; opacity: 0.7; }
-    .session-title { font-weight: bold; font-size: 18px; }
-    .session-count { font-size: 14px; margin-top: 5px; color: #555; }
+    .session-card { border: 2px solid #ced4da; border-radius: 8px; padding: 15px; text-align: center; cursor: pointer; transition: 0.2s; background: #fff; }
+    .session-card.selected { border-color: var(--primary-color); background: #e7f1ff; box-shadow: 0 0 8px rgba(0,123,255,0.3); }
+    .session-card.full { border-color: var(--danger-color); background: #f8d7da; cursor: not-allowed; opacity: 0.8; }
+    .session-title { font-weight: bold; font-size: 16px; margin-bottom: 5px; }
+    .session-count { font-size: 14px; color: #495057; }
+    .session-count strong { color: var(--success-color); font-size: 16px; }
+    .session-card.full .session-count strong { color: var(--danger-color); }
     
-    /* 後台表格與樣式 */
-    .admin-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 10px; flex-wrap: wrap; }
-    .export-btns { display: flex; gap: 10px; }
+    /* 後台管理列與控制 */
+    .admin-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 10px; flex-wrap: wrap; }
+    .view-selector { display: flex; gap: 10px; align-items: center; background: #e9ecef; padding: 12px 18px; border-radius: 8px; width: 100%; box-sizing: border-box; flex-wrap: wrap; }
+    .view-btn { padding: 6px 14px; border: 1px solid #ced4da; background: #fff; border-radius: 4px; cursor: pointer; font-weight: 600; }
+    .view-btn.active { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+
     .btn-export { padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
     .btn-excel { background: #198754; color: white; }
     
-    table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+    /* 表格樣式 */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
     th, td { border: 1px solid #dee2e6; padding: 10px; text-align: left; }
     th { background: #f1f3f5; }
-    tr.highlight-op { background: #fff3cd; font-weight: 500; }
-    tr.highlight-exam { background: #e2e3e5; font-weight: 500; }
+
+    /* 分隔線與診次標題列 */
+    tr.session-header-row td {
+      background: #e7f1ff;
+      border-top: 3px solid #0d6efd;
+      border-bottom: 2px solid #0d6efd;
+      color: #0b5ed7;
+      font-size: 15px;
+      padding: 10px 15px;
+    }
+    tr.date-header-row td {
+      background: #343a40;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: bold;
+      padding: 8px 15px;
+    }
+
     .badge { padding: 3px 8px; border-radius: 4px; font-size: 12px; color: #fff; display: inline-block; margin-right: 2px; }
     .badge-op { background: #fd7e14; }
     .badge-exam { background: #6f42c1; }
     .badge-clinic { background: #0d6efd; }
-    .badge-first { background: #e65100; font-weight: bold; } /* 初診標籤顏色 */
+    .badge-first { background: #e65100; font-weight: bold; }
     .badge-emergency { background: #dc3545; }
     
     .btn-sm { padding: 4px 8px; font-size: 12px; border-radius: 4px; border: none; cursor: pointer; margin-right: 2px; }
@@ -63,7 +85,7 @@
     .btn-delete { background: var(--danger-color); color: white; }
     
     /* Modal 彈出視窗 */
-    .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; }
+    .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
     .modal-content { background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
   </style>
 </head>
@@ -89,23 +111,24 @@
     </div>
 
     <div class="form-group">
-      <label class="required">選擇日期</label>
+      <label class="required">選擇預約日期</label>
       <input type="date" id="booking-date" onchange="updateAvailableSlots()">
     </div>
 
     <!-- 診次選擇卡片 -->
+    <label class="required">選擇預約診次（剩餘名額即時顯示）</label>
     <div class="session-cards" id="session-container">
       <div class="session-card" id="card-morning" onclick="selectSession('morning')">
-        <div class="session-title">早診</div>
-        <div class="session-count" id="count-morning">請先選擇日期</div>
+        <div class="session-title">早診 (09:00-12:00)</div>
+        <div class="session-count" id="count-morning">計算中...</div>
       </div>
       <div class="session-card" id="card-afternoon" onclick="selectSession('afternoon')">
-        <div class="session-title">午診</div>
-        <div class="session-count" id="count-afternoon">請先選擇日期</div>
+        <div class="session-title">午診 (14:30-17:30)</div>
+        <div class="session-count" id="count-afternoon">計算中...</div>
       </div>
       <div class="session-card" id="card-evening" onclick="selectSession('evening')">
-        <div class="session-title">晚診</div>
-        <div class="session-count" id="count-evening">請先選擇日期</div>
+        <div class="session-title">晚診 (18:00-20:30)</div>
+        <div class="session-count" id="count-evening">計算中...</div>
       </div>
     </div>
 
@@ -167,34 +190,40 @@
   <!-- ==================== 後台管理介面 ==================== -->
   <div id="admin-tab" class="tab-content">
     <div class="admin-controls">
-      <h2>後台預約管理與排程控制</h2>
-      <div class="export-btns">
-        <button class="btn-export btn-excel" onclick="exportToExcel()">匯出 Excel</button>
-      </div>
+      <h2>後台預約總覽與排程管理</h2>
+      <button class="btn-export btn-excel" onclick="exportToExcel()">匯出 Excel</button>
     </div>
 
-    <div class="admin-controls" style="background: #e9ecef; padding: 15px; border-radius: 8px;">
+    <!-- 檢視切換與日期選擇列 -->
+    <div class="view-selector">
       <div>
-        <label>篩選查看日期：</label>
-        <input type="date" id="admin-filter-date" onchange="renderAdminTable()">
+        <button class="view-btn active" id="btn-view-day" onclick="setAdminViewMode('day')">日檢視</button>
+        <button class="view-btn" id="btn-view-week" onclick="setAdminViewMode('week')">週檢視</button>
+        <button class="view-btn" id="btn-view-month" onclick="setAdminViewMode('month')">月檢視</button>
       </div>
-      <div>
-        <button class="btn-export" style="background: #6c757d; color:white;" onclick="openEmergencyModal()">+ 管理員手動新增/緊急特別號</button>
+
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <label id="date-picker-label" style="margin:0; font-weight:bold;">選擇日期：</label>
+        <input type="date" id="admin-date-picker" onchange="renderAdminTable()" style="width: auto; padding: 6px 10px;">
+        <input type="month" id="admin-month-picker" onchange="renderAdminTable()" style="width: auto; padding: 6px 10px; display: none;">
+      </div>
+
+      <div style="margin-left: auto;">
+        <button class="btn-export" style="background: #6c757d; color:white;" onclick="openEmergencyModal()">+ 手動新增/緊急特別號</button>
       </div>
     </div>
 
     <table id="admin-table">
       <thead>
         <tr>
-          <th>診次/時間</th>
-          <th>類別</th>
-          <th>號碼</th>
-          <th>姓名</th>
-          <th>電話</th>
-          <th>生日</th>
-          <th>項目/代餐/備註</th>
-          <th>麻醉醫師備註</th>
-          <th>操作</th>
+          <th style="width: 14%;">診次 / 時間</th>
+          <th style="width: 12%;">類別</th>
+          <th style="width: 8%;">號碼</th>
+          <th style="width: 12%;">姓名</th>
+          <th style="width: 12%;">電話</th>
+          <th style="width: 11%;">生日</th>
+          <th style="width: 16%;">項目 / 代餐 / 備註</th>
+          <th style="width: 15%;">操作</th>
         </tr>
       </thead>
       <tbody id="admin-table-body">
@@ -221,9 +250,9 @@
     <div class="form-group">
       <label>診次</label>
       <select id="edit-session">
-        <option value="morning">早診</option>
-        <option value="afternoon">午診</option>
-        <option value="evening">晚診</option>
+        <option value="morning">早診 (09:00-12:00)</option>
+        <option value="afternoon">午診 (14:30-17:30)</option>
+        <option value="evening">晚診 (18:00-20:30)</option>
       </select>
     </div>
     <div class="form-group">
@@ -266,19 +295,34 @@
 
 <script>
   let bookings = [
-    { id: 1, type: 'surgery', date: '2026-08-12', session: 'morning', time: '09:00', name: '張小明', phone: '0911123456', dob: '1985-05-20', identity: '', option: 'anesthesia', meal: 'none', detail: '腹腔鏡手術', number: null, anesthesiologist: '陳麻醉醫師', isEmergency: false },
-    { id: 2, type: 'exam', date: '2026-08-12', session: 'morning', time: '10:00', name: '李大同', phone: '0922333444', dob: '1990-10-10', identity: '', option: 'local', meal: 'need', detail: '胃鏡檢查', number: null, anesthesiologist: '', isEmergency: false },
+    { id: 1, type: 'surgery', date: '2026-08-12', session: 'morning', time: '09:30', name: '張小明', phone: '0911123456', dob: '1985-05-20', identity: '', option: 'anesthesia', meal: 'none', detail: '腹腔鏡手術', number: null, anesthesiologist: '陳麻醉醫師', isEmergency: false },
+    { id: 2, type: 'exam', date: '2026-08-12', session: 'morning', time: '10:30', name: '李大同', phone: '0922333444', dob: '1990-10-10', identity: '', option: 'local', meal: 'need', detail: '胃鏡檢查', number: null, anesthesiologist: '', isEmergency: false },
     { id: 3, type: 'clinic', date: '2026-08-12', session: 'morning', time: '', name: '王美麗', phone: '0933555777', dob: '1978-01-01', identity: '初診', option: '', meal: 'none', detail: '長期胃痛', number: 1, anesthesiologist: '', isEmergency: false },
-    { id: 4, type: 'clinic', date: '2026-08-12', session: 'morning', time: '', name: 'VIP院長特約', phone: '0900000000', dob: '1960-06-06', identity: '複診', option: '', meal: 'none', detail: '緊急安排', number: 5, anesthesiologist: '', isEmergency: true }
+    { id: 4, type: 'clinic', date: '2026-08-12', session: 'afternoon', time: '', name: '林小華', phone: '0955666777', dob: '1992-03-15', identity: '複診', option: '', meal: 'none', detail: '回診', number: 1, anesthesiologist: '', isEmergency: false },
+    { id: 5, type: 'surgery', date: '2026-08-12', session: 'evening', time: '18:30', name: '趙先生', phone: '0988123123', dob: '1980-07-07', identity: '', option: 'anesthesia', meal: 'none', detail: '痔瘡手術', number: null, anesthesiologist: '林麻醉醫師', isEmergency: false }
   ];
 
   let selectedSession = 'morning';
+  let adminViewMode = 'day'; // 'day', 'week', 'month'
+
+  const SESSION_LIMITS = { 
+    morning: 30,    // 早診 (09:00-12:00)
+    afternoon: 30,  // 午診 (14:30-17:30)
+    evening: 25     // 晚診 (18:00-20:30)
+  };
+
+  const SESSION_NAMES = {
+    morning: '早診 (09:00 - 12:00)',
+    afternoon: '午診 (14:30 - 17:30)',
+    evening: '晚診 (18:00 - 20:30)'
+  };
 
   const today = new Date().toISOString().split('T')[0];
-  document.getElementById('booking-date').value = today;
-  document.getElementById('admin-filter-date').value = today;
+  const currentMonth = today.substring(0, 7);
 
-  const SESSION_LIMITS = { morning: 30, afternoon: 30, evening: 25 };
+  document.getElementById('booking-date').value = today;
+  document.getElementById('admin-date-picker').value = today;
+  document.getElementById('admin-month-picker').value = currentMonth;
 
   function switchTab(tab) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -294,22 +338,37 @@
     }
   }
 
-  // 切換前台表單類型 (門診 / 手術 / 檢查)
+  function setAdminViewMode(mode) {
+    adminViewMode = mode;
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`btn-view-${mode}`).classList.add('active');
+
+    const datePicker = document.getElementById('admin-date-picker');
+    const monthPicker = document.getElementById('admin-month-picker');
+    const label = document.getElementById('date-picker-label');
+
+    if (mode === 'month') {
+      datePicker.style.display = 'none';
+      monthPicker.style.display = 'inline-block';
+      label.innerText = '選擇月份：';
+    } else {
+      datePicker.style.display = 'inline-block';
+      monthPicker.style.display = 'none';
+      label.innerText = mode === 'day' ? '選擇日期：' : '選擇基準週日期：';
+    }
+
+    renderAdminTable();
+  }
+
   function toggleFormType() {
     const type = document.getElementById('type-select').value;
     const isClinic = type === 'clinic';
     const isExam = type === 'exam';
     
-    // 1. 手術跟檢查顯示「麻醉方式」
     document.getElementById('anesthesia-group').style.display = isClinic ? 'none' : 'block';
-    
-    // 2. 只有檢查顯示「有無代餐」
     document.getElementById('meal-group').style.display = isExam ? 'block' : 'none';
-
-    // 3. 只有門診顯示「門診身份」
     document.getElementById('identity-group').style.display = isClinic ? 'block' : 'none';
     
-    // 4. 手術與檢查顯示「預約時間」
     const timeGroup = document.getElementById('time-group');
     if (isClinic) {
       timeGroup.style.display = 'none';
@@ -370,16 +429,16 @@
     if (!date) return;
 
     ['morning', 'afternoon', 'evening'].forEach(s => {
-      const { remainingCapacity } = calculateSessionCapacity(date, s);
+      const { remainingCapacity, maxCapacity } = calculateSessionCapacity(date, s);
       const card = document.getElementById(`card-${s}`);
       const countEl = document.getElementById(`count-${s}`);
 
       if (remainingCapacity <= 0) {
         card.classList.add('full');
-        countEl.innerHTML = `<strong style="color:red;">已額滿 (無法點選)</strong>`;
+        countEl.innerHTML = `<strong style="color:#dc3545;">已額滿</strong> (${maxCapacity}人)`;
       } else {
         card.classList.remove('full');
-        countEl.innerText = `剩餘可預約名額：${remainingCapacity} 人`;
+        countEl.innerHTML = `剩餘 <strong>${remainingCapacity}</strong> 人 / 上限 ${maxCapacity} 人`;
       }
     });
   }
@@ -389,7 +448,7 @@
     const { remainingCapacity } = calculateSessionCapacity(date, session);
     
     if (remainingCapacity <= 0) {
-      alert('該診次已額滿，無法掛號！');
+      alert('該診次名額已滿，請選擇其他診次或日期！');
       return;
     }
 
@@ -442,7 +501,7 @@
     };
 
     bookings.push(newBooking);
-    alert(`預約成功！${assignedNumber ? '您的看診號碼為：' + assignedNumber + ' 號' : '（手術/檢查預預約成功）'}`);
+    alert(`預約成功！${assignedNumber ? '您的看診號碼為：' + assignedNumber + ' 號' : '（手術/檢查預約成功）'}`);
     
     document.getElementById('patient-name').value = '';
     document.getElementById('patient-phone').value = '';
@@ -450,82 +509,140 @@
     updateAvailableSlots();
   }
 
+  // 計算週區間 (週一至週日)
+  function getWeekRange(dateStr) {
+    const d = new Date(dateStr);
+    const day = d.getDay();
+    const diffToMon = d.getDate() - day + (day === 0 ? -6 : 1);
+    
+    const monday = new Date(d.setDate(diffToMon));
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+
+    return {
+      start: monday.toISOString().split('T')[0],
+      end: sunday.toISOString().split('T')[0]
+    };
+  }
+
+  // 排序核心邏輯：同診次內，手術/檢查優先按時間，門診按號碼
+  function sortSessionBookings(items) {
+    return items.sort((a, b) => {
+      const isA_Timed = (a.type === 'surgery' || a.type === 'exam');
+      const isB_Timed = (b.type === 'surgery' || b.type === 'exam');
+
+      // 手術/檢查 優先於 看診
+      if (isA_Timed && !isB_Timed) return -1;
+      if (!isA_Timed && isB_Timed) return 1;
+
+      // 如果兩者都是手術/檢查 -> 按時間排序
+      if (isA_Timed && isB_Timed) {
+        return (a.time || '').localeCompare(b.time || '');
+      }
+
+      // 如果兩者都是一般看診 -> 按看診號碼排序
+      return (a.number || 0) - (b.number || 0);
+    });
+  }
+
   function renderAdminTable() {
-    const filterDate = document.getElementById('admin-filter-date').value;
     const tbody = document.getElementById('admin-table-body');
     tbody.innerHTML = '';
 
-    let filtered = bookings.filter(b => b.date === filterDate);
+    let filteredBookings = [];
 
-    // 手術 (surgery) 與 檢查 (exam) 排最前面，看診排後面
-    filtered.sort((a, b) => {
-      const isA_Special = (a.type === 'surgery' || a.type === 'exam');
-      const isB_Special = (b.type === 'surgery' || b.type === 'exam');
-      if (isA_Special && !isB_Special) return -1;
-      if (!isA_Special && isB_Special) return 1;
-      if (a.time && b.time) return a.time.localeCompare(b.time);
-      return (a.number || 0) - (b.number || 0);
-    });
+    if (adminViewMode === 'day') {
+      const selectedDate = document.getElementById('admin-date-picker').value;
+      filteredBookings = bookings.filter(b => b.date === selectedDate);
+    } else if (adminViewMode === 'week') {
+      const selectedDate = document.getElementById('admin-date-picker').value;
+      const { start, end } = getWeekRange(selectedDate);
+      filteredBookings = bookings.filter(b => b.date >= start && b.date <= end);
+    } else if (adminViewMode === 'month') {
+      const selectedMonth = document.getElementById('admin-month-picker').value;
+      filteredBookings = bookings.filter(b => b.date.startsWith(selectedMonth));
+    }
 
-    if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#888;">當日無任何預約資料</td></tr>`;
+    if (filteredBookings.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#888; padding:30px;">該時間區間內尚無任何預約資料</td></tr>`;
       return;
     }
 
-    filtered.forEach(b => {
-      const tr = document.createElement('tr');
-      
-      let badgeHtml = '';
-      let rowStyle = '';
+    // 取得所有有資料的日期並排序
+    const uniqueDates = [...new Set(filteredBookings.map(b => b.date))].sort();
 
-      if (b.type === 'surgery') {
-        badgeHtml = `<span class="badge badge-op">手術 (${b.option === 'anesthesia' ? '麻醉' : '局麻'})</span>`;
-        rowStyle = 'class="highlight-op"';
-      } else if (b.type === 'exam') {
-        badgeHtml = `<span class="badge badge-exam">檢查 (${b.option === 'anesthesia' ? '麻醉' : '無麻醉'})</span>`;
-        rowStyle = 'class="highlight-exam"';
-      } else {
-        badgeHtml = `<span class="badge badge-clinic">一般看診</span>`;
-        if (b.identity === '初診') {
-          badgeHtml += `<span class="badge badge-first">初診</span>`;
-        }
+    const sessionKeys = ['morning', 'afternoon', 'evening'];
+
+    uniqueDates.forEach(dateStr => {
+      // 週/月 檢視時呈現日期標題
+      if (adminViewMode !== 'day') {
+        const dateTr = document.createElement('tr');
+        dateTr.className = 'date-header-row';
+        dateTr.innerHTML = `<td colspan="8">📅 日期：${dateStr}</td>`;
+        tbody.appendChild(dateTr);
       }
 
-      if (b.isEmergency) {
-        badgeHtml += `<span class="badge badge-emergency">緊急號</span>`;
-      }
+      const dateBookings = filteredBookings.filter(b => b.date === dateStr);
 
-      const sessionNameMap = { morning: '早診', afternoon: '午診', evening: '晚診' };
-      const timeDisplay = b.time ? `${sessionNameMap[b.session]} ${b.time}` : sessionNameMap[b.session];
+      sessionKeys.forEach(sessionKey => {
+        const sessionBookings = dateBookings.filter(b => b.session === sessionKey);
+        if (sessionBookings.length === 0) return; // 該診次無預約則不顯示標題
 
-      // 組合備註與代餐資訊：顯示【有代餐】或【無代餐】
-      let extraDetail = b.detail || '';
-      if (b.type === 'exam') {
-        const mealText = (b.meal === 'need') ? '【有代餐】' : '【無代餐】';
-        extraDetail = `${mealText} ${extraDetail}`;
-      }
+        // 診次標題與分隔線
+        const sessionTr = document.createElement('tr');
+        sessionTr.className = 'session-header-row';
+        sessionTr.innerHTML = `<td colspan="8"><strong>📌 ${SESSION_NAMES[sessionKey]}</strong> (共 ${sessionBookings.length} 筆預約)</td>`;
+        tbody.appendChild(sessionTr);
 
-      // 判斷是否需要顯示麻醉醫師：僅在有麻醉的手術與檢查顯示
-      const isAnesthesiaRequired = (b.type === 'surgery' && b.option === 'anesthesia') || (b.type === 'exam' && b.option === 'anesthesia');
-      const anesthesiologistDisplay = isAnesthesiaRequired 
-        ? `<span style="color:blue; font-weight:bold;">${b.anesthesiologist || '未指定'}</span>` 
-        : '<span style="color:#aaa;">-</span>';
+        // 進行診次內排序
+        const sortedBookings = sortSessionBookings(sessionBookings);
 
-      tr.innerHTML = `
-        <td>${timeDisplay}</td>
-        <td>${badgeHtml}</td>
-        <td><strong>${b.number ? b.number + ' 號' : '-'}</strong></td>
-        <td>${b.name}</td>
-        <td>${b.phone || '-'}</td>
-        <td>${b.dob || '-'}</td>
-        <td>${extraDetail || '-'}</td>
-        <td>${anesthesiologistDisplay}</td>
-        <td>
-          <button class="btn-sm btn-edit" onclick="openEditModal(${b.id})">編輯</button>
-          <button class="btn-sm btn-delete" onclick="deleteBooking(${b.id})">刪除/釋出</button>
-        </td>
-      `;
-      tbody.appendChild(tr);
+        sortedBookings.forEach(b => {
+          const tr = document.createElement('tr');
+          
+          let badgeHtml = '';
+          if (b.type === 'surgery') {
+            badgeHtml = `<span class="badge badge-op">手術 (${b.option === 'anesthesia' ? '麻醉' : '局麻'})</span>`;
+          } else if (b.type === 'exam') {
+            badgeHtml = `<span class="badge badge-exam">檢查 (${b.option === 'anesthesia' ? '麻醉' : '無麻醉'})</span>`;
+          } else {
+            badgeHtml = `<span class="badge badge-clinic">一般看診</span>`;
+            if (b.identity === '初診') {
+              badgeHtml += `<span class="badge badge-first">初診</span>`;
+            }
+          }
+
+          if (b.isEmergency) {
+            badgeHtml += `<span class="badge badge-emergency">緊急號</span>`;
+          }
+
+          const timeDisplay = b.time ? `<strong>${b.time}</strong>` : '-';
+
+          let extraDetail = b.detail || '';
+          if (b.type === 'exam') {
+            const mealText = (b.meal === 'need') ? '【有代餐】' : '【無代餐】';
+            extraDetail = `${mealText} ${extraDetail}`;
+          }
+          if (b.anesthesiologist) {
+            extraDetail += ` (麻醉：${b.anesthesiologist})`;
+          }
+
+          tr.innerHTML = `
+            <td>${timeDisplay}</td>
+            <td>${badgeHtml}</td>
+            <td><strong>${b.number ? b.number + ' 號' : '-'}</strong></td>
+            <td>${b.name}</td>
+            <td>${b.phone || '-'}</td>
+            <td>${b.dob || '-'}</td>
+            <td>${extraDetail || '-'}</td>
+            <td>
+              <button class="btn-sm btn-edit" onclick="openEditModal(${b.id})">編輯</button>
+              <button class="btn-sm btn-delete" onclick="deleteBooking(${b.id})">釋出/刪除</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      });
     });
   }
 
@@ -550,9 +667,9 @@
   }
 
   function openEmergencyModal() {
-    document.getElementById('modal-title').innerText = "管理員手動新增 (包含5的倍數緊急號)";
+    document.getElementById('modal-title').innerText = "管理員手動新增 (包含特別預約號)";
     document.getElementById('edit-id').value = '';
-    document.getElementById('edit-date').value = document.getElementById('admin-filter-date').value;
+    document.getElementById('edit-date').value = document.getElementById('admin-date-picker').value;
     document.getElementById('edit-time').value = '';
     document.getElementById('edit-name').value = '';
     document.getElementById('edit-phone').value = '';
@@ -560,7 +677,7 @@
     document.getElementById('edit-identity').value = '初診';
     document.getElementById('edit-number').value = '5';
     document.getElementById('edit-anesthesiologist').value = '';
-    document.getElementById('edit-note').value = '緊急預約號碼';
+    document.getElementById('edit-note').value = '緊急/特別預約';
 
     document.getElementById('edit-modal').style.display = 'flex';
   }
@@ -625,33 +742,48 @@
   }
 
   function exportToExcel() {
-    const filterDate = document.getElementById('admin-filter-date').value;
-    const filtered = bookings.filter(b => b.date === filterDate);
+    let filtered = [];
+    let filename = '';
+
+    if (adminViewMode === 'day') {
+      const selectedDate = document.getElementById('admin-date-picker').value;
+      filtered = bookings.filter(b => b.date === selectedDate);
+      filename = `診所預約清單_${selectedDate}.xlsx`;
+    } else if (adminViewMode === 'week') {
+      const selectedDate = document.getElementById('admin-date-picker').value;
+      const { start, end } = getWeekRange(selectedDate);
+      filtered = bookings.filter(b => b.date >= start && b.date <= end);
+      filename = `診所預約清單_週報_${start}_至_${end}.xlsx`;
+    } else if (adminViewMode === 'month') {
+      const selectedMonth = document.getElementById('admin-month-picker').value;
+      filtered = bookings.filter(b => b.date.startsWith(selectedMonth));
+      filename = `診所預約清單_月報_${selectedMonth}.xlsx`;
+    }
     
     if (filtered.length === 0) {
-      alert('當日沒有可匯出的數據');
+      alert('該範圍內沒有可匯出的數據');
       return;
     }
 
     const excelData = filtered.map(b => ({
-      '診別日期': b.date,
-      '時段': b.session,
-      '時間': b.time || '門診無時間',
+      '預約日期': b.date,
+      '診別': SESSION_NAMES[b.session] || b.session,
+      '時間點': b.time || '門診依號碼',
       '類別': b.type === 'clinic' ? `看診 (${b.identity || '一般'})` : b.type,
-      '號碼': b.number || '無',
+      '號碼': b.number ? `${b.number}號` : '無',
       '姓名': b.name,
       '電話': b.phone,
       '出生年月日': b.dob,
       '代餐需求': b.type === 'exam' ? (b.meal === 'need' ? '有代餐' : '無') : '-',
-      '身份/麻醉方式': b.identity || b.option,
+      '麻醉/身份備註': b.identity || b.option,
       '項目/備註': b.detail,
-      '麻醉醫師': ((b.type === 'surgery' || b.type === 'exam') && b.option === 'anesthesia') ? (b.anesthesiologist || '未指定') : '-'
+      '麻醉醫師': b.anesthesiologist || '-'
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(excelData);
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "預約清單");
-    XLSX.writeFile(workbook, `診所預約清單_${filterDate}.xlsx`);
+    XLSX.utils.book_append_sheet(workbook, worksheet, "預約總覽");
+    XLSX.writeFile(workbook, filename);
   }
 
   // 初始化設定
